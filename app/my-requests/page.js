@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -42,7 +42,7 @@ export default function MyRequestsPage() {
     if (status === 'authenticated') {
       fetchMyRequests();
     }
-  }, [status]);
+  }, [status, router]);
 
   const fetchMyRequests = async () => {
     setLoading(true);
@@ -50,6 +50,8 @@ export default function MyRequestsPage() {
       const response = await axios.get('/api/help-requests/my-requests');
       if (response.data.success) {
         setRequests(response.data.requests);
+      } else {
+        toast.error(response.data.message || 'Failed to load requests');
       }
     } catch (error) {
       toast.error('Failed to load requests');
@@ -67,6 +69,8 @@ export default function MyRequestsPage() {
         setRequests(prev => prev.filter(r => r._id !== requestId));
         toast.success('Request deleted successfully! 🗑️');
         setDeleteModal(null);
+      } else {
+        toast.error(response.data.message || 'Failed to delete request');
       }
     } catch (error) {
       toast.error('Failed to delete request');
@@ -97,9 +101,11 @@ export default function MyRequestsPage() {
         toast.success('Request marked as completed! 🎉');
         setCompleteModal(null);
         setCompletionText('');
+      } else {
+        toast.error(response.data.message || 'Failed to complete request');
       }
     } catch (error) {
-      toast.error('Failed to update request');
+      toast.error('Failed to complete request');
     } finally {
       setActionLoading(false);
     }
@@ -252,7 +258,7 @@ export default function MyRequestsPage() {
 
                         {/* Meta */}
                         <div className="flex flex-wrap gap-3 text-xs text-gray-400">
-                          <span>📍 {request.location?.city}, {request.location?.state}</span>
+                          <span>📍 {request.location ? `${request.location.city || ''} ${request.location.state || ''}`.trim() || 'Location unavailable' : 'Location unavailable'}</span>
                           <span>👥 {request.peopleCount} people</span>
                           <span>🕒 {timeAgo(request.createdAt)}</span>
                           <span>👁️ {request.views} views</span>
@@ -320,11 +326,15 @@ export default function MyRequestsPage() {
 
                       {/* Share Button */}
                       <button
-                        onClick={() => {
-                          navigator.clipboard.writeText(
-                            `${window.location.origin}/help-requests/${request._id}`
-                          );
-                          toast.success('Link copied! 📋');
+                        onClick={async () => {
+                          try {
+                            await navigator.clipboard.writeText(
+                              `${window.location.origin}/help-requests/${request._id}`
+                            );
+                            toast.success('Link copied! 📋');
+                          } catch (error) {
+                            toast.error('Failed to copy link');
+                          }
                         }}
                         className="flex items-center gap-1.5 px-3 py-2 bg-gray-50 text-gray-600 rounded-xl text-sm font-semibold hover:bg-gray-100 transition-colors cursor-pointer ml-auto"
                       >
@@ -425,10 +435,27 @@ export default function MyRequestsPage() {
 
 // ── Modal Component ────────────────────────────
 function Modal({ children, onClose }) {
+  const modalRef = useRef(null);
+
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        onClose();
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    if (modalRef.current) {
+      modalRef.current.focus();
+    }
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [onClose]);
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true">
       <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative bg-white rounded-2xl shadow-2xl p-6 w-full max-w-md z-10">
+      <div ref={modalRef} className="relative bg-white rounded-2xl shadow-2xl p-6 w-full max-w-md z-10" tabIndex="-1">
         <button
           onClick={onClose}
           className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 cursor-pointer text-xl"

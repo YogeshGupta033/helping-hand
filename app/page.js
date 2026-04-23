@@ -1,150 +1,92 @@
 "use client";
-
-import Image from "next/image";
 import Link from "next/link";
-import { signIn } from "next-auth/react";
-import { useState } from "react";
 
-export default function LoginPage() {
-  const [loading, setLoading] = useState(false);
-
-  const handleGoogleLogin = async () => {
-    setLoading(true);
-    await signIn("google", { callbackUrl: "/dashboard" });
-  };
-
+export default function Home() {
   return (
-    <div className="relative min-h-screen w-full">
-      
-      {/* 🔥 BACKGROUND IMAGE */}
-      <Image
-        src="/login.jpg"
-        alt="Helping Background"
-        fill
-        className="object-cover"
-        priority
-      />
+    <main className="min-h-screen bg-gradient-to-br 
+                    from-orange-50 via-white to-orange-50 
+                    flex items-center justify-center px-4 py-8">
 
-      {/* DARK OVERLAY */}
-      <div className="absolute inset-0 bg-black/60 backdrop-blur-[2px]" />
+      <div className="w-full max-w-md text-center space-y-8">
 
-      {/* CONTENT */}
-      <div className="relative z-10 grid lg:grid-cols-2 min-h-screen">
+        {/* Logo */}
+        <div className="flex justify-center">
+          <img
+            src="/logo/logo.png"
+            alt="Helping Hand Logo"
+            className="w-24 sm:w-28 md:w-32"
+          />
+        </div>
 
-        {/* LEFT SIDE - TEXT */}
-        <div className="hidden lg:flex flex-col justify-center px-16 text-white space-y-6">
-          
-          <h1 className="text-5xl font-bold leading-tight">
-            Welcome Back 👋
+        {/* Title */}
+        <div className="space-y-3">
+          <h1 className="text-4xl sm:text-5xl font-bold text-orange-500">
+            Helping Hand
           </h1>
 
-          <p className="text-lg text-gray-200 max-w-md leading-relaxed">
-            Connecting hearts, hands, and hope. <br />
-            Be the reason someone gets help today.
-          </p>
-
-          <p className="text-sm text-gray-300">
-            Join a community of volunteers, NGOs, and kind people making real impact.
+          <p className="text-gray-500 text-base sm:text-lg px-4">
+            Connecting NGOs, Volunteers & People in Need
           </p>
         </div>
 
-        {/* RIGHT SIDE - LOGIN CARD */}
-        <div className="flex items-center justify-center px-6 py-12">
+        {/* Buttons */}
+        <div className="flex flex-col gap-4 mt-6">
 
-          <div className="w-full max-w-md 
-                          bg-white/90 backdrop-blur-xl 
-                          rounded-3xl shadow-2xl 
-                          p-8 space-y-5">
+          {/* Get Started */}
+          <Link
+            href="/register"
+            className="w-full bg-orange-500 text-white 
+                       py-4 rounded-2xl text-lg font-semibold
+                       shadow-md hover:shadow-xl 
 
-            {/* LOGO */}
-            <div className="text-center space-y-2">
-              <Image
-                src="/logo/logo.png"
-                alt="Helping Hand"
-                width={60}
-                height={60}
-                className="mx-auto"
-              />
-              <h2 className="text-2xl font-bold text-gray-800">
-                Sign In
-              </h2>
-            </div>
+                       hover:bg-white hover:text-orange-500 border-2 border-orange-500 
+                       transition-all duration-300 text-center"
+          >
+            Get Started 🚀
+          </Link>
 
-            {/* FORM */}
-            <form className="space-y-4">
-              
-              <input
-                type="email"
-                placeholder="Email address"
-                className="w-full px-4 py-3 rounded-xl border border-gray-300 
-                           focus:outline-none focus:ring-2 focus:ring-orange-400"
-              />
+          {/* Sign In */}
+          <Link
+            href="/login"
+            className="w-full border-2 border-orange-500 
+                       text-orange-500 py-4 rounded-2xl 
+                       text-lg font-semibold 
+                       hover:bg-orange-500 hover:text-white 
+                       transition-all duration-300 text-center"
+          >
+            Sign In
+          </Link>
 
-              <input
-                type="password"
-                placeholder="Password"
-                className="w-full px-4 py-3 rounded-xl border border-gray-300 
-                           focus:outline-none focus:ring-2 focus:ring-orange-400"
-              />
-
-              {/* REMEMBER */}
-              <div className="flex items-center justify-between text-sm">
-                <label className="flex items-center gap-2 text-gray-600">
-                  <input type="checkbox" />
-                  Remember me
-                </label>
-
-                <span className="text-orange-500 cursor-pointer hover:underline">
-                  Forgot?
-                </span>
-              </div>
-
-              {/* LOGIN BUTTON */}
-              <button
-                type="submit"
-                className="w-full bg-orange-500 text-white py-3 rounded-xl 
-                           font-semibold hover:bg-orange-600 transition shadow-md"
-              >
-                Log In
-              </button>
-            </form>
-
-            {/* DIVIDER */}
-            <div className="flex items-center gap-3">
-              <div className="flex-1 h-px bg-gray-300"></div>
-              <span className="text-gray-400 text-sm">OR</span>
-              <div className="flex-1 h-px bg-gray-300"></div>
-            </div>
-
-            {/* GOOGLE LOGIN */}
-            <button
-              onClick={handleGoogleLogin}
-              disabled={loading}
-              className="w-full flex items-center justify-center gap-3 
-                         border border-gray-300 py-3 rounded-xl 
-                         hover:bg-gray-100 transition"
-            >
-              <Image src="/google.png" alt="Google" width={20} height={20} />
-              {loading ? "Signing in..." : "Continue with Google"}
-            </button>
-
-            {/* SIGNUP */}
-            <Link
-              href="/register"
-              className="block text-center w-full bg-green-500 text-white 
-                         py-3 rounded-xl font-semibold 
-                         hover:bg-green-600 transition"
-            >
-              Create New Account
-            </Link>
-
-            {/* FOOTER */}
-            <p className="text-center text-xs text-gray-400">
-              🤝 Helping Hand • Connecting Hearts
-            </p>
+          {/* Divider */}
+          <div className="flex items-center gap-3 my-2">
+            <div className="flex-1 h-[1px] bg-gray-200"></div>
+            <span className="text-gray-400 text-sm">OR</span>
+            <div className="flex-1 h-[1px] bg-gray-200"></div>
           </div>
+
+          {/* Google Login */}
+          {/* <button
+            onClick={() => signIn("google")}
+            className="w-full flex items-center justify-center gap-3
+                       py-4 rounded-2xl text-lg font-medium
+                       border border-gray-300 bg-white
+                       hover:shadow-md hover:bg-gray-50
+                       transition-all duration-300"
+          >
+            <img
+              src="https://www.svgrepo.com/show/475656/google-color.svg"
+              alt="Google"
+              className="w-6 h-6"
+            />
+            Continue with Google
+          </button> */}
         </div>
+
+        {/* Footer */}
+        <p className="text-gray-400 text-sm pt-6">
+          🤝 Helping Hand • Connecting Hearts
+        </p>
       </div>
-    </div>
+    </main>
   );
 }

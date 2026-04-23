@@ -20,7 +20,9 @@ export default function CreatePost() {
 
   const getInitials = (name) => {
     if (!name) return 'U';
-    return name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
+    const trimmed = name.trim();
+    if (!trimmed) return 'U';
+    return trimmed.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
   };
 
   return (
@@ -99,6 +101,14 @@ export default function CreatePost() {
                 Cancel
               </button>
               <button
+                onClick={() => {
+                  if (postText.trim()) {
+                    // TODO: Implement post creation
+                    console.log('Creating post:', { postType, postText });
+                    setIsExpanded(false);
+                    setPostText('');
+                  }
+                }}
                 disabled={!postText.trim()}
                 className="px-6 py-2 rounded-xl bg-orange-500 text-white hover:bg-orange-600 transition-colors duration-200 font-semibold text-sm disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer shadow-md"
               >

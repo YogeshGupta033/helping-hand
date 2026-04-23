@@ -19,14 +19,24 @@ const roleConfig = {
 };
 
 export default function PostCard({ post }) {
-  const [liked, setLiked]           = useState(post.isLiked);
-  const [saved, setSaved]           = useState(post.isSaved);
-  const [likeCount, setLikeCount]   = useState(post.likes);
+  const [liked, setLiked]           = useState(post.isLiked ?? false);
+  const [saved, setSaved]           = useState(post.isSaved ?? false);
+  const [likeCount, setLikeCount]   = useState(post.likes ?? 0);
   const [showComments, setShowComments] = useState(false);
+  const [comment, setComment] = useState('');
 
   const handleLike = () => {
     setLiked(!liked);
     setLikeCount(prev => liked ? prev - 1 : prev + 1);
+  };
+
+  const handleCommentSubmit = (e) => {
+    e.preventDefault();
+    if (comment.trim()) {
+      // TODO: Implement comment posting
+      console.log('Posting comment:', comment);
+      setComment('');
+    }
   };
 
   const type = typeConfig[post.type] || typeConfig.general;
@@ -79,7 +89,7 @@ export default function PostCard({ post }) {
             </div>
           </div>
 
-          <button className="text-gray-400 hover:text-gray-600 p-1 rounded-lg hover:bg-gray-100 transition-colors cursor-pointer">
+          <button className="text-gray-400 hover:text-gray-600 p-1 rounded-lg hover:bg-gray-100 transition-colors cursor-pointer" aria-label="More options">
             ⋯
           </button>
         </div>
@@ -127,10 +137,10 @@ export default function PostCard({ post }) {
         {/* Action Buttons */}
         <div className="flex gap-1">
           {[
-            { emoji: liked ? '❤️' : '🤍', label: 'Like',                       onClick: handleLike,                          active: liked },
-            { emoji: '💬',                  label: 'Comment',                    onClick: () => setShowComments(!showComments), active: false },
-            { emoji: '↗️',                  label: 'Share',                      onClick: () => {},                            active: false },
-            { emoji: saved ? '🔖' : '📋',   label: saved ? 'Saved' : 'Save',    onClick: () => setSaved(!saved),              active: saved },
+            { id: 'like',    emoji: liked ? '❤️' : '🤍', label: 'Like',                       onClick: handleLike,                          active: liked },
+            { id: 'comment', emoji: '💬',                  label: 'Comment',                    onClick: () => setShowComments(!showComments), active: false },
+            { id: 'share',   emoji: '↗️',                  label: 'Share',                      onClick: () => {},                            active: false },
+            { id: 'save',    emoji: saved ? '🔖' : '📋',   label: saved ? 'Saved' : 'Save',    onClick: () => setSaved(!saved),              active: saved },
           ].map((action) => (
             <button
               key={action.label}
@@ -151,16 +161,18 @@ export default function PostCard({ post }) {
         {/* Comments */}
         {showComments && (
           <div className="mt-3 pt-3 border-t border-gray-100">
-            <div className="flex gap-2">
+            <form onSubmit={handleCommentSubmit} className="flex gap-2">
               <div className="w-8 h-8 rounded-full bg-orange-500 flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
                 Y
               </div>
               <input
                 type="text"
                 placeholder="Write a comment..."
+                value={comment}
+                onChange={(e) => setComment(e.target.value)}
                 className="flex-1 px-3 py-2 bg-gray-100 rounded-full text-sm text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-orange-200 focus:bg-white transition-all"
               />
-            </div>
+            </form>
           </div>
         )}
       </div>

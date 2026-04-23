@@ -289,7 +289,7 @@ export default function CreateHelpRequestPage() {
                 Tell us more 📝
               </h2>
               <p className="text-gray-500 text-sm">
-                The more details you provide, the faster youll get help
+                The more details you provide, the faster you'll get help
               </p>
             </div>
 
@@ -407,7 +407,7 @@ export default function CreateHelpRequestPage() {
             <div className="flex items-center justify-between p-4 bg-gray-50 rounded-xl border border-gray-200">
               <div>
                 <p className="font-semibold text-gray-700 text-sm">Post Anonymously</p>
-                <p className="text-xs text-gray-500">Your name wont be shown publicly</p>
+                <p className="text-xs text-gray-500">Your name won't be shown publicly</p>
               </div>
               <button
                 onClick={() => handleChange('isAnonymous', !formData.isAnonymous)}

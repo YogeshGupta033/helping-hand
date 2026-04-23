@@ -16,6 +16,7 @@ export default function ProfilePage() {
   const [editing, setEditing]       = useState(false);
   const [loading, setLoading]       = useState(false);
   const [profileData, setProfileData] = useState(null);
+  const [profileError, setProfileError] = useState(null);
 
   const [formData, setFormData] = useState({
     name:  '',
@@ -30,6 +31,8 @@ export default function ProfilePage() {
   }, [status]);
 
   const fetchProfile = async () => {
+    setLoading(true);
+    setProfileError(null);
     try {
       const response = await axios.get('/api/user/profile');
       if (response.data.success) {
@@ -44,9 +47,14 @@ export default function ProfilePage() {
             state: user.location?.state || '',
           },
         });
+      } else {
+        setProfileError('Failed to load profile');
       }
     } catch (error) {
+      setProfileError('Failed to load profile');
       console.error('Profile fetch error:', error);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -59,6 +67,8 @@ export default function ProfilePage() {
         setEditing(false);
         toast.success('Profile updated! ✅');
         await update();
+      } else {
+        toast.error(response.data.message || 'Failed to update profile');
       }
     } catch (error) {
       toast.error('Failed to update profile');
@@ -69,7 +79,9 @@ export default function ProfilePage() {
 
   const getInitials = (name) => {
     if (!name) return 'U';
-    return name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
+    const trimmed = name.trim();
+    if (!trimmed) return 'U';
+    return trimmed.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
   };
 
   const getRoleBadge = (role) => {
@@ -82,12 +94,29 @@ export default function ProfilePage() {
     return badges[role] || badges.user;
   };
 
-  if (status === 'loading' || !profileData) {
+  if (loading) {
     return (
       <div className="min-h-screen bg-gray-100 flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin text-5xl mb-4">⏳</div>
           <p className="text-gray-500">Loading profile...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (profileError) {
+    return (
+      <div className="min-h-screen bg-gray-100 flex items-center justify-center">
+        <div className="text-center">
+          <div className="text-6xl mb-4">❌</div>
+          <p className="text-gray-500 mb-4">{profileError}</p>
+          <button
+            onClick={fetchProfile}
+            className="px-4 py-2 bg-orange-500 text-white rounded-lg hover:bg-orange-600"
+          >
+            Retry
+          </button>
         </div>
       </div>
     );

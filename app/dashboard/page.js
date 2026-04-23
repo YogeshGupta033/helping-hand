@@ -24,10 +24,10 @@ export default async function DashboardPage() {
         <div className="flex items-center justify-between">
           <div>
             <h2 className="text-xl font-bold">
-              Welcome back, {session.user.name?.split(' ')[0]}! 👋
+              Welcome back, {session.user.name?.split(' ')[0] || 'there'}! 👋
             </h2>
             <p className="text-orange-100 text-sm mt-1">
-              Lets make a difference today! 🤝
+              Let's make a difference today! 🤝
             </p>
           </div>
           <span className="text-5xl">🌟</span>

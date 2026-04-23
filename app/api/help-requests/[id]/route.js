@@ -22,9 +22,8 @@ export async function GET(request, context) {
       );
     }
 
-    // Increment views
-    helpRequest.views += 1;
-    await helpRequest.save();
+    // Increment views atomically
+    await HelpRequest.findByIdAndUpdate(params.id, { $inc: { views: 1 } });
 
     return NextResponse.json({ success: true, helpRequest });
 
@@ -64,8 +63,36 @@ export async function PATCH(request, context) {
       );
     }
 
-    // Update status
+    // Define allowed transitions
+    const allowedTransitions = {
+      pending: ['accepted', 'cancelled'],
+      accepted: ['in_progress'],
+      in_progress: ['completed'],
+    };
+
     if (status) {
+      if (!allowedTransitions[helpRequest.status]?.includes(status)) {
+        return NextResponse.json(
+          { success: false, message: 'Invalid status transition' },
+          { status: 400 }
+        );
+      }
+
+      // Authorization checks
+      if (status === 'accepted' && helpRequest.createdBy.toString() === session.user.id) {
+        return NextResponse.json(
+          { success: false, message: 'You cannot accept your own request' },
+          { status: 403 }
+        );
+      }
+
+      if (status === 'completed' && helpRequest.assignedTo?.toString() !== session.user.id) {
+        return NextResponse.json(
+          { success: false, message: 'Only the assigned helper can mark as completed' },
+          { status: 403 }
+        );
+      }
+
       helpRequest.status = status;
 
       if (status === 'accepted') {
@@ -73,8 +100,11 @@ export async function PATCH(request, context) {
       }
 
       if (status === 'completed' && completionProof) {
+        const { url, notes, submittedBy } = completionProof;
         helpRequest.completionProof = {
-          ...completionProof,
+          url: url || '',
+          notes: notes || '',
+          submittedBy: submittedBy || session.user.id,
           completedAt: new Date(),
         };
       }

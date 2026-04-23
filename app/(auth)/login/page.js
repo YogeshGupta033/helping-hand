@@ -46,8 +46,6 @@ export default function LoginPage() {
 
     if (!formData.password) {
       newErrors.password = 'Password is required';
-    } else if (formData.password.length < 6) {
-      newErrors.password = 'Password must be at least 6 characters';
     }
 
     setErrors(newErrors);
@@ -143,6 +141,8 @@ export default function LoginPage() {
                 onClick={() => setShowPassword(!showPassword)}
                 className="mt-1 text-sm text-orange-500 
                            hover:text-orange-600 cursor-pointer"
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                aria-pressed={showPassword}
               >
                 {showPassword ? '🙈 Hide password' : '👁️ Show password'}
               </button>
@@ -179,7 +179,7 @@ export default function LoginPage() {
 
           {/* Register Link */}
           <p className="text-center text-gray-600">
-            Dont have an account?{' '}
+            Don't have an account?{' '}
             <Link 
               href="/register"
               className="text-orange-500 font-semibold 

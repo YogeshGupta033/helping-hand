@@ -9,10 +9,10 @@ import toast from 'react-hot-toast';
 import { cn } from '@/lib/utils';
 
 const urgencyConfig = {
-  low:      { emoji: '🟢', label: 'Low',      color: 'bg-green-100  text-green-700  border-green-200'  },
-  medium:   { emoji: '🟡', label: 'Medium',   color: 'bg-yellow-100 text-yellow-700 border-yellow-200' },
-  high:     { emoji: '🟠', label: 'High',     color: 'bg-orange-100 text-orange-700 border-orange-200' },
-  critical: { emoji: '🔴', label: 'Critical', color: 'bg-red-100    text-red-700    border-red-200'    },
+  low:      { emoji: '🟢', label: 'Low',      color: 'bg-green-100  text-green-700  border-green-200',  description: 'Low priority — no immediate action' },
+  medium:   { emoji: '🟡', label: 'Medium',   color: 'bg-yellow-100 text-yellow-700 border-yellow-200', description: 'Moderate attention needed' },
+  high:     { emoji: '🟠', label: 'High',     color: 'bg-orange-100 text-orange-700 border-orange-200', description: 'Immediate attention required' },
+  critical: { emoji: '🔴', label: 'Critical', color: 'bg-red-100    text-red-700    border-red-200',    description: 'Immediate attention required' },
 };
 
 const statusConfig = {
@@ -41,6 +41,9 @@ export default function HelpRequestDetailPage() {
       const response = await axios.get(`/api/help-requests/${params.id}`);
       if (response.data.success) {
         setRequest(response.data.helpRequest);
+      } else {
+        toast.error(response.data.message || 'Failed to load request');
+        router.push('/help-requests');
       }
     } catch (error) {
       toast.error('Request not found!');
@@ -131,7 +134,7 @@ export default function HelpRequestDetailPage() {
             <span className="text-2xl">{urgency.emoji}</span>
             <div>
               <p className="font-bold text-sm">{urgency.label} Priority</p>
-              <p className="text-xs opacity-75">This request needs immediate attention</p>
+              <p className="text-xs opacity-75">{urgency.description}</p>
             </div>
           </div>
 
@@ -171,8 +174,8 @@ export default function HelpRequestDetailPage() {
               {[
                 { emoji: '📂', label: 'Category', value: request.category },
                 { emoji: '👥', label: 'People',   value: `${request.peopleCount} ${request.peopleCount === 1 ? 'person' : 'people'}` },
-                { emoji: '📍', label: 'City',     value: request.location?.city  },
-                { emoji: '🗺️', label: 'State',    value: request.location?.state },
+                { emoji: '📍', label: 'City',     value: request.location?.city || 'Unknown' },
+                { emoji: '🗺️', label: 'State',    value: request.location?.state || 'Unknown' },
               ].map((info) => (
                 <div key={info.label} className="p-3 bg-gray-50 rounded-xl border border-gray-100">
                   <p className="text-xs text-gray-400 mb-1">{info.emoji} {info.label}</p>
@@ -270,16 +273,19 @@ export default function HelpRequestDetailPage() {
                 📤 Share This Request
               </button>
 
-              {/* Not logged in */}
-              {!session && (
-                <Link
-                  href="/login"
-                  className="block w-full py-3 bg-orange-500 text-white rounded-xl font-bold hover:bg-orange-600 transition-colors text-center"
-                >
-                  Login to Help 🤝
-                </Link>
-              )}
             </div>
+          </div>
+        )}
+
+        {/* Login Prompt */}
+        {!session && (
+          <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
+            <Link
+              href="/login"
+              className="block w-full py-3 bg-orange-500 text-white rounded-xl font-bold hover:bg-orange-600 transition-colors text-center"
+            >
+              Login to Help 🤝
+            </Link>
           </div>
         )}
 

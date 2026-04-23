@@ -43,9 +43,12 @@ export default function RightSidebar() {
         </div>
         <div className="space-y-2">
           {activeRequests.map((req) => {
-            const config = urgencyConfig[req.urgency];
+            const config = urgencyConfig[req.urgency] || urgencyConfig.medium;
             return (
-              <div key={req.id} className="flex items-start gap-3 p-3 bg-gray-50 rounded-xl hover:bg-orange-50 transition-colors duration-200 cursor-pointer group">
+              <div key={req.id} className="flex items-start gap-3 p-3 bg-gray-50 rounded-xl hover:bg-orange-50 transition-colors duration-200 cursor-pointer group" onClick={() => {
+                // TODO: Navigate to request detail
+                console.log('Navigate to request:', req.id);
+              }}>
                 <span className="text-xl mt-0.5">🆘</span>
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium text-gray-800 truncate group-hover:text-orange-600 transition-colors">
@@ -90,7 +93,10 @@ export default function RightSidebar() {
                 </div>
                 <p className="text-xs text-gray-500">{ngo.category} • {ngo.location}</p>
               </div>
-              <button className="text-xs bg-orange-100 text-orange-600 px-2 py-1 rounded-lg hover:bg-orange-500 hover:text-white transition-colors duration-200 font-medium cursor-pointer flex-shrink-0">
+              <button className="text-xs bg-orange-100 text-orange-600 px-2 py-1 rounded-lg hover:bg-orange-500 hover:text-white transition-colors duration-200 font-medium cursor-pointer flex-shrink-0" onClick={() => {
+                // TODO: Implement follow toggle
+                console.log('Follow NGO:', ngo.id);
+              }}>
                 Follow
               </button>
             </div>
@@ -131,7 +137,7 @@ export default function RightSidebar() {
         <div className="text-3xl mb-2">💝</div>
         <h3 className="font-bold text-lg mb-1">Make a Difference!</h3>
         <p className="text-orange-100 text-sm mb-3">
-          Your small donation can change someones life today.
+          Your small donation can change someone's life today.
         </p>
         <Link
           href="/donate"

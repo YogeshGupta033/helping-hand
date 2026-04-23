@@ -65,8 +65,8 @@ const Button = React.forwardRef(({
       aria-busy={loading}
       className={`
         ${baseStyles}
-        ${variants[variant]}
-        ${sizes[size]}
+        ${variants[variant] ?? variants.default}
+        ${sizes[size] ?? sizes.md}
         ${fullWidth ? 'w-full' : ''}
         ${className}
       `}

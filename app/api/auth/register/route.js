@@ -23,11 +23,39 @@ export async function POST(request) {
       );
     }
 
+    // Normalize email
+    const normalizedEmail = email.trim().toLowerCase();
+
+    // Validate role
+    const allowedRoles = ['user', 'moderator', 'ngo'];
+    if (!allowedRoles.includes(role)) {
+      return NextResponse.json(
+        { success: false, message: 'Invalid role' },
+        { status: 400 }
+      );
+    }
+
+    // Validate email format
+    if (!/\S+@\S+\.\S+/.test(normalizedEmail)) {
+      return NextResponse.json(
+        { success: false, message: 'Invalid email format' },
+        { status: 400 }
+      );
+    }
+
+    // Validate password strength
+    if (password.length < 6 || !/\d/.test(password) || !/[a-zA-Z]/.test(password)) {
+      return NextResponse.json(
+        { success: false, message: 'Password must be at least 6 characters and contain at least one letter and one number' },
+        { status: 400 }
+      );
+    }
+
     // Connect to database
     await connectDB();
 
     // Check if user already exists
-    const existingUser = await User.findOne({ email });
+    const existingUser = await User.findOne({ email: normalizedEmail });
     if (existingUser) {
       return NextResponse.json(
         { success: false, message: 'Email already registered' },
@@ -41,7 +69,7 @@ export async function POST(request) {
     // Create user object
     const userData = {
       name,
-      email,
+      email: normalizedEmail,
       password: hashedPassword,
       role,
       phone: phone || '',

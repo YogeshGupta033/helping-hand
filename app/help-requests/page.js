@@ -40,6 +40,7 @@ export default function HelpRequestsPage() {
   const [pagination, setPagination]       = useState({});
 
   const fetchRequests = async () => {
+    const controller = new AbortController();
     setLoading(true);
     try {
       const params = new URLSearchParams();
@@ -48,13 +49,17 @@ export default function HelpRequestsPage() {
       if (selectedUrgency  !== 'all') params.set('urgency',  selectedUrgency);
       if (searchCity.trim())          params.set('city',     searchCity.trim());
 
-      const response = await axios.get(`/api/help-requests?${params}`);
+      const response = await axios.get(`/api/help-requests?${params}`, {
+        signal: controller.signal,
+      });
       if (response.data.success) {
         setRequests(response.data.requests);
         setPagination(response.data.pagination);
       }
     } catch (error) {
-      console.error('Failed to fetch requests:', error);
+      if (error.name !== 'AbortError') {
+        console.error('Failed to fetch requests:', error);
+      }
     } finally {
       setLoading(false);
     }
@@ -228,7 +233,7 @@ function RequestCard({ request }) {
           <div className="space-y-1.5">
             <div className="flex items-center gap-2 text-xs text-gray-500">
               <span>📍</span>
-              <span>{request.location?.city}, {request.location?.state}</span>
+              <span>{request.location ? `${request.location.city || ''} ${request.location.state || ''}`.trim() || 'Location unknown' : 'Location unknown'}</span>
             </div>
             <div className="flex items-center gap-2 text-xs text-gray-500">
               <span>👥</span>

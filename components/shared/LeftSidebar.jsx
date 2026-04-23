@@ -10,7 +10,10 @@ export default function LeftSidebar() {
 
   const getInitials = (name) => {
     if (!name) return 'U';
-    return name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
+    const trimmed = name.trim();
+    if (!trimmed) return 'U';
+    const tokens = trimmed.split(/\s+/).filter(t => t);
+    return tokens.slice(0, 2).map(n => n[0]).join('').toUpperCase();
   };
   
 const menuItems = [

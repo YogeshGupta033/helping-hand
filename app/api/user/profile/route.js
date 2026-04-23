@@ -67,6 +67,13 @@ export async function PATCH(request) {
       { new: true, runValidators: true }
     ).select('-password');
 
+    if (!user) {
+      return NextResponse.json(
+        { success: false, message: 'User not found' },
+        { status: 404 }
+      );
+    }
+
     return NextResponse.json({
       success: true,
       message: 'Profile updated!',

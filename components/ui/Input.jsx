@@ -46,7 +46,9 @@ const Input = ({
           value={value}
           onChange={onChange}
           disabled={disabled}
+          required={required}
           aria-invalid={!!error}
+          aria-required={!!required}
           aria-describedby={error ? errorId : undefined}
           className={`
             w-full px-4 py-3 rounded-xl border

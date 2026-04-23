@@ -14,14 +14,22 @@ export async function GET(request) {
     const status   = searchParams.get('status') || 'pending';
     const urgency  = searchParams.get('urgency');
     const city     = searchParams.get('city');
-    const page     = parseInt(searchParams.get('page') || '1');
-    const limit    = parseInt(searchParams.get('limit') || '10');
+    let page     = parseInt(searchParams.get('page') || '1');
+    let limit    = parseInt(searchParams.get('limit') || '10');
+
+    // Validate and clamp pagination
+    if (isNaN(page) || page < 1) page = 1;
+    if (isNaN(limit) || limit < 1) limit = 10;
+    if (limit > 100) limit = 100;
 
     // Build filter object
     const filter = { status };
     if (category && category !== 'all') filter.category = category;
     if (urgency  && urgency  !== 'all') filter.urgency  = urgency;
-    if (city)                           filter['location.city'] = new RegExp(city, 'i');
+    if (city) {
+      const escapeRegExp = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      filter['location.city'] = new RegExp(escapeRegExp(city), 'i');
+    }
 
     const skip = (page - 1) * limit;
 

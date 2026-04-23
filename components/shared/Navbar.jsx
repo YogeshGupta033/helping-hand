@@ -92,7 +92,14 @@ export default function Navbar() {
           <div className="flex items-center gap-2">
 
             {/* Notification Bell */}
-            <button className="relative p-2.5 rounded-xl hover:bg-orange-50 transition-colors duration-200 cursor-pointer">
+            <button 
+              className="relative p-2.5 rounded-xl hover:bg-orange-50 transition-colors duration-200 cursor-pointer"
+              aria-label="Open notifications"
+              onClick={() => {
+                // TODO: Implement notification panel
+                console.log('Open notifications');
+              }}
+            >
               <span className="text-xl">🔔</span>
               <span className="absolute top-1.5 right-1.5 w-4 h-4 bg-red-500 rounded-full text-white text-xs flex items-center justify-center font-bold leading-none">
                 3
@@ -103,6 +110,7 @@ export default function Navbar() {
             <Link
               href="/messages"
               className="relative p-2.5 rounded-xl hover:bg-orange-50 transition-colors duration-200 hidden sm:block"
+              aria-label="Messages"
             >
               <span className="text-xl">💬</span>
             </Link>
@@ -112,6 +120,8 @@ export default function Navbar() {
               <button
                 onClick={() => setShowDropdown(!showDropdown)}
                 className="flex items-center gap-2 pl-1 pr-3 py-1 rounded-xl hover:bg-orange-50 transition-colors duration-200 cursor-pointer border-2 border-transparent hover:border-orange-200"
+                aria-haspopup="menu"
+                aria-expanded={showDropdown}
               >
                 {/* Avatar */}
                 <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-orange-400 to-orange-600 flex items-center justify-center text-white font-bold text-sm shadow-sm">
@@ -132,7 +142,7 @@ export default function Navbar() {
               {showDropdown && (
                 <>
                   <div className="fixed inset-0 z-10" onClick={() => setShowDropdown(false)} />
-                  <div className="absolute right-0 top-12 w-72 bg-white rounded-2xl shadow-2xl border border-gray-100 z-20 overflow-hidden">
+                  <div className="absolute right-0 top-12 w-72 bg-white rounded-2xl shadow-2xl border border-gray-100 z-20 overflow-hidden" role="menu">
 
                     {/* Header */}
                     <div className="bg-gradient-to-r from-orange-500 to-orange-600 p-4">
@@ -167,6 +177,7 @@ export default function Navbar() {
                           href={item.href}
                           onClick={() => setShowDropdown(false)}
                           className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-gray-700 hover:bg-orange-50 hover:text-orange-600 transition-colors duration-200"
+                          role="menuitem"
                         >
                           <span className="text-xl">{item.emoji}</span>
                           <span className="font-medium text-sm">{item.label}</span>
@@ -178,6 +189,7 @@ export default function Navbar() {
                       <button
                         onClick={handleSignOut}
                         className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-red-500 hover:bg-red-50 transition-colors duration-200 cursor-pointer"
+                        role="menuitem"
                       >
                         <span className="text-xl">🚪</span>
                         <span className="font-medium text-sm">Sign Out</span>
@@ -192,6 +204,7 @@ export default function Navbar() {
             <button
               onClick={() => setShowMobileMenu(!showMobileMenu)}
               className="p-2 rounded-xl hover:bg-gray-100 md:hidden cursor-pointer"
+              aria-expanded={showMobileMenu}
             >
               <span className="text-xl">{showMobileMenu ? '✕' : '☰'}</span>
             </button>
