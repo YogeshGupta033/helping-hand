@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useRef, useState, useEffect } from 'react';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import axios from 'axios';
@@ -8,426 +8,470 @@ import toast from 'react-hot-toast';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
 
+// ─────────────────────────────────────────────
+// Role Config
+// ─────────────────────────────────────────────
+const roleConfig = {
+  user: {
+    label: 'General Public',
+    color: 'bg-blue-500',
+    emoji: '👤',
+  },
+  volunteer: {
+    label: 'Volunteer',
+    color: 'bg-green-500',
+    emoji: '🧑‍🤝‍🧑',
+  },
+  ngo: {
+    label: 'NGO',
+    color: 'bg-purple-500',
+    emoji: '🏢',
+  },
+  admin: {
+    label: 'Admin',
+    color: 'bg-red-500',
+    emoji: '🛡️',
+  },
+};
+
+// ─────────────────────────────────────────────
+// Tabs
+// ─────────────────────────────────────────────
+const tabs = [
+  { id: 'overview', label: 'Overview', emoji: '👤' },
+  { id: 'requests', label: 'Requests', emoji: '🆘' },
+  { id: 'donations', label: 'Donations', emoji: '💰' },
+  { id: 'settings', label: 'Settings', emoji: '⚙️' },
+];
+
 export default function ProfilePage() {
-  const { data: session, status, update } = useSession();
+  const { status, update } = useSession();
   const router = useRouter();
 
-  const [activeTab, setActiveTab]   = useState('overview');
-  const [editing, setEditing]       = useState(false);
-  const [loading, setLoading]       = useState(false);
+  // ───────────────────────────────────────────
+  // States
+  // ───────────────────────────────────────────
+  const [activeTab, setActiveTab] = useState('overview');
+  const [editing, setEditing] = useState(false);
+
+  const [loading, setLoading] = useState(false);
+  const [pageLoading, setPageLoading] = useState(true);
+  const [avatarLoading, setAvatarLoading] = useState(false);
+
+  const avatarInputRef = useRef(null);
+
   const [profileData, setProfileData] = useState(null);
-  const [profileError, setProfileError] = useState(null);
 
   const [formData, setFormData] = useState({
-    name:  '',
+    name: '',
     phone: '',
-    bio:   '',
-    location: { city: '', state: '' },
+    bio: '',
+    location: {
+      city: '',
+      state: '',
+    },
   });
 
+  // ───────────────────────────────────────────
+  // Auth Check
+  // ───────────────────────────────────────────
   useEffect(() => {
-    if (status === 'unauthenticated') router.push('/login');
-    if (status === 'authenticated')  fetchProfile();
+    if (status === 'unauthenticated') {
+      router.push('/login');
+    }
+
+    if (status === 'authenticated') {
+      fetchProfile();
+    }
   }, [status]);
 
+  // ───────────────────────────────────────────
+  // Fetch Profile
+  // ───────────────────────────────────────────
   const fetchProfile = async () => {
-    setLoading(true);
-    setProfileError(null);
     try {
+      setPageLoading(true);
+
       const response = await axios.get('/api/user/profile');
+
       if (response.data.success) {
         const user = response.data.user;
+
         setProfileData(user);
+
         setFormData({
-          name:  user.name  || '',
+          name: user.name || '',
           phone: user.phone || '',
-          bio:   user.bio   || '',
+          bio: user.bio || '',
           location: {
-            city:  user.location?.city  || '',
+            city: user.location?.city || '',
             state: user.location?.state || '',
           },
         });
-      } else {
-        setProfileError('Failed to load profile');
       }
     } catch (error) {
-      setProfileError('Failed to load profile');
-      console.error('Profile fetch error:', error);
+      console.error(error);
+      toast.error('Failed to load profile');
     } finally {
-      setLoading(false);
+      setPageLoading(false);
     }
   };
 
+  // ───────────────────────────────────────────
+  // Update Profile
+  // ───────────────────────────────────────────
   const handleUpdate = async () => {
-    setLoading(true);
+    if (!formData.name.trim()) {
+      toast.error('Name is required');
+      return;
+    }
+
     try {
-      const response = await axios.patch('/api/user/profile', formData);
+      setLoading(true);
+
+      const response = await axios.patch(
+        '/api/user/profile',
+        formData
+      );
+
       if (response.data.success) {
         setProfileData(response.data.user);
+
+        toast.success('Profile updated successfully ✅');
+
         setEditing(false);
-        toast.success('Profile updated! ✅');
+
         await update();
-      } else {
-        toast.error(response.data.message || 'Failed to update profile');
       }
     } catch (error) {
+      console.error(error);
       toast.error('Failed to update profile');
     } finally {
       setLoading(false);
     }
   };
 
+  // ───────────────────────────────────────────
+  // Upload Avatar
+  // ───────────────────────────────────────────
+  const handleAvatarChange = async (e) => {
+    const file = e.target.files[0];
+
+    if (!file) return;
+
+    if (file.size > 2 * 1024 * 1024) {
+      toast.error('Image must be less than 2MB');
+      return;
+    }
+
+    try {
+      setAvatarLoading(true);
+
+      const uploadData = new FormData();
+      uploadData.append('file', file);
+
+      const response = await axios.post(
+        '/api/user/avatar',
+        uploadData,
+        {
+          headers: {
+            'Content-Type': 'multipart/form-data',
+          },
+        }
+      );
+
+      if (response.data.success) {
+        setProfileData((prev) => ({
+          ...prev,
+          avatar: response.data.avatarUrl,
+        }));
+
+        toast.success('Profile photo updated 📸');
+
+        await update();
+      }
+    } catch (error) {
+      console.error(error);
+      toast.error('Failed to upload photo');
+    } finally {
+      setAvatarLoading(false);
+    }
+  };
+
+  // ───────────────────────────────────────────
+  // Helpers
+  // ───────────────────────────────────────────
   const getInitials = (name) => {
     if (!name) return 'U';
-    const trimmed = name.trim();
-    if (!trimmed) return 'U';
-    return trimmed.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
+
+    return name
+      .split(' ')
+      .map((n) => n[0])
+      .join('')
+      .toUpperCase()
+      .slice(0, 2);
   };
 
-  const getRoleBadge = (role) => {
-    const badges = {
-      user:      { label: 'General Public', color: 'bg-blue-500',   emoji: '👤' },
-      volunteer: { label: 'Volunteer',       color: 'bg-green-500',  emoji: '🧑‍🤝‍🧑' },
-      ngo:       { label: 'NGO',             color: 'bg-purple-500', emoji: '🏢' },
-      admin:     { label: 'Admin',           color: 'bg-red-500',    emoji: '🛡️' },
-    };
-    return badges[role] || badges.user;
-  };
-
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-gray-100 flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin text-5xl mb-4">⏳</div>
-          <p className="text-gray-500">Loading profile...</p>
-        </div>
-      </div>
-    );
+  // ───────────────────────────────────────────
+  // Loading
+  // ───────────────────────────────────────────
+  if (status === 'loading' || pageLoading) {
+    return <ProfileSkeleton />;
   }
 
-  if (profileError) {
-    return (
-      <div className="min-h-screen bg-gray-100 flex items-center justify-center">
-        <div className="text-center">
-          <div className="text-6xl mb-4">❌</div>
-          <p className="text-gray-500 mb-4">{profileError}</p>
-          <button
-            onClick={fetchProfile}
-            className="px-4 py-2 bg-orange-500 text-white rounded-lg hover:bg-orange-600"
-          >
-            Retry
-          </button>
-        </div>
-      </div>
-    );
+  if (!profileData) {
+    return <ProfileSkeleton />;
   }
 
-  const badge = getRoleBadge(profileData.role);
-
-  const tabs = [
-    { id: 'overview',  label: 'Overview',  emoji: '👤' },
-    { id: 'requests',  label: 'Requests',  emoji: '🆘' },
-    { id: 'donations', label: 'Donations', emoji: '💰' },
-    { id: 'settings',  label: 'Settings',  emoji: '⚙️' },
-  ];
+  const badge =
+    roleConfig[profileData.role] || roleConfig.user;
 
   return (
     <div className="min-h-screen bg-gray-100">
 
-      {/* Profile Header */}
+      {/* HEADER */}
       <div className="bg-white shadow-sm">
 
-        {/* Cover Photo */}
-        <div className="h-48 bg-gradient-to-r from-orange-400 via-orange-500 to-orange-600 relative overflow-hidden">
-          <div className="absolute inset-0"
-            style={{
-              backgroundImage: 'radial-gradient(circle at 20% 50%, rgba(255,255,255,0.1) 1px, transparent 1px)',
-              backgroundSize: '30px 30px'
-            }}
-          />
-          <div className="absolute bottom-4 right-4">
-            <button className="bg-white/20 text-white px-3 py-1.5 rounded-lg text-xs font-medium hover:bg-white/30 transition-colors cursor-pointer">
-              📷 Change Cover
-            </button>
-          </div>
-        </div>
+        {/* COVER */}
+        <div className="h-40 bg-gradient-to-r from-orange-400 via-orange-500 to-orange-600" />
 
-        {/* Profile Info */}
-        <div className="max-w-4xl mx-auto px-4">
-          <div className="flex items-end gap-4 -mt-16 mb-4">
+        {/* CONTENT */}
+        <div className="max-w-5xl mx-auto px-4 pb-6">
 
-            {/* Avatar */}
+          {/* TOP SECTION */}
+          <div className="flex flex-col sm:flex-row gap-5 -mt-14">
+
+            {/* AVATAR */}
             <div className="relative">
-              <div className="w-32 h-32 rounded-2xl bg-gradient-to-br from-orange-400 to-orange-600 flex items-center justify-center text-white font-bold text-4xl border-4 border-white shadow-xl">
-                {getInitials(profileData.name)}
+
+              <input
+                ref={avatarInputRef}
+                type="file"
+                accept="image/*"
+                onChange={handleAvatarChange}
+                className="hidden"
+              />
+
+              <div className="w-32 h-32 rounded-3xl overflow-hidden border-4 border-white bg-orange-500 flex items-center justify-center text-white text-3xl font-bold shadow-xl">
+
+                {profileData.avatar ? (
+                  <img
+                    src={profileData.avatar}
+                    alt="avatar"
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  getInitials(profileData.name)
+                )}
+
+                {avatarLoading && (
+                  <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
+                    <div className="w-8 h-8 border-4 border-white border-t-transparent rounded-full animate-spin" />
+                  </div>
+                )}
               </div>
-              <button className="absolute bottom-2 right-2 w-8 h-8 bg-orange-500 rounded-lg flex items-center justify-center text-white text-sm hover:bg-orange-600 transition-colors cursor-pointer shadow-md">
+
+              <button
+                onClick={() =>
+                  avatarInputRef.current?.click()
+                }
+                className="absolute bottom-0 right-0 w-10 h-10 rounded-xl bg-orange-500 text-white shadow-lg"
+              >
                 📷
               </button>
             </div>
 
-            {/* Name & Role */}
-            <div className="flex-1 pb-2">
-              <div className="flex items-center gap-3 flex-wrap">
-                <h1 className="text-2xl font-bold text-gray-800">
+            {/* INFO */}
+            <div className="flex-1 pt-3">
+
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-3xl font-bold text-gray-800">
                   {profileData.name}
                 </h1>
-                <span className={cn('px-3 py-1 rounded-full text-xs font-bold text-white', badge.color)}>
+
+                <span
+                  className={cn(
+                    'px-3 py-1 rounded-full text-xs font-bold text-white',
+                    badge.color
+                  )}
+                >
                   {badge.emoji} {badge.label}
                 </span>
-                {profileData.isVerified && (
-                  <span className="bg-blue-100 text-blue-600 px-2 py-1 rounded-full text-xs font-bold">
-                    ✓ Verified
-                  </span>
-                )}
               </div>
-              <p className="text-gray-500 text-sm mt-1">
-                {profileData.bio || 'No bio added yet'}
+
+              <p className="text-gray-500 mt-2">
+                {profileData.bio ||
+                  'No bio added yet'}
               </p>
-              {(profileData.location?.city || profileData.location?.state) && (
-                <p className="text-gray-400 text-xs mt-1">
-                  📍 {[profileData.location.city, profileData.location.state].filter(Boolean).join(', ')}
+
+              {(profileData.location?.city ||
+                profileData.location?.state) && (
+                <p className="text-sm text-gray-400 mt-2">
+                  📍{' '}
+                  {[
+                    profileData.location?.city,
+                    profileData.location?.state,
+                  ]
+                    .filter(Boolean)
+                    .join(', ')}
                 </p>
               )}
-            </div>
 
-            {/* Edit Button */}
-            <div className="pb-2">
-              {editing ? (
-                <div className="flex gap-2">
-                  <button
-                    onClick={() => setEditing(false)}
-                    className="px-4 py-2 border-2 border-gray-200 rounded-xl text-gray-600 text-sm font-semibold hover:bg-gray-50 cursor-pointer"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    onClick={handleUpdate}
-                    disabled={loading}
-                    className="px-4 py-2 bg-orange-500 text-white rounded-xl text-sm font-bold hover:bg-orange-600 cursor-pointer disabled:opacity-50"
-                  >
-                    {loading ? '⏳ Saving...' : '💾 Save'}
-                  </button>
-                </div>
-              ) : (
-                <button
-                  onClick={() => setEditing(true)}
-                  className="px-5 py-2 border-2 border-orange-500 text-orange-500 rounded-xl text-sm font-bold hover:bg-orange-50 cursor-pointer transition-colors"
-                >
-                  ✏️ Edit Profile
-                </button>
-              )}
-            </div>
-          </div>
+              {/* ACTION BUTTONS */}
+              <div className="flex gap-3 mt-5">
 
-          {/* Stats Row */}
-          <div className="flex gap-6 pb-4 border-b border-gray-100">
-            {[
-              { label: 'Requests', count: profileData.stats?.totalRequests || 0 },
-              { label: 'Donations', count: profileData.stats?.totalDonations || 0 },
-              { label: 'Posts',    count: profileData.stats?.totalPosts    || 0 },
-            ].map((stat) => (
-              <div key={stat.label} className="text-center">
-                <p className="font-bold text-gray-800 text-xl">{stat.count}</p>
-                <p className="text-gray-400 text-xs">{stat.label}</p>
+                {editing ? (
+                  <>
+                    <button
+                      onClick={() => setEditing(false)}
+                      className="px-5 py-3 rounded-2xl border-2 border-gray-200 font-semibold"
+                    >
+                      Cancel
+                    </button>
+
+                    <button
+                      onClick={handleUpdate}
+                      disabled={loading}
+                      className="px-5 py-3 rounded-2xl bg-orange-500 text-white font-bold"
+                    >
+                      {loading
+                        ? 'Saving...'
+                        : 'Save Changes'}
+                    </button>
+                  </>
+                ) : (
+                  <button
+                    onClick={() => setEditing(true)}
+                    className="px-6 py-3 rounded-2xl bg-orange-500 text-white font-bold shadow-md"
+                  >
+                    ✏️ Edit Profile
+                  </button>
+                )}
               </div>
-            ))}
-            <div className="text-center">
-              <p className="font-bold text-gray-800 text-xl">
-                {new Date(profileData.createdAt).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })}
-              </p>
-              <p className="text-gray-400 text-xs">Joined</p>
             </div>
           </div>
 
-          {/* Tabs */}
-          <div className="flex gap-1 py-2">
+          {/* STATS */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-8">
+
+            <StatCard
+              emoji="🆘"
+              count={profileData.stats?.totalRequests || 0}
+              label="Requests"
+            />
+
+            <StatCard
+              emoji="💰"
+              count={profileData.stats?.totalDonations || 0}
+              label="Donations"
+            />
+
+            <StatCard
+              emoji="📝"
+              count={profileData.stats?.totalPosts || 0}
+              label="Posts"
+            />
+          </div>
+
+          {/* TABS */}
+          <div className="flex gap-3 overflow-x-auto mt-8 pb-2">
+
             {tabs.map((tab) => (
               <button
                 key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
+                onClick={() =>
+                  setActiveTab(tab.id)
+                }
                 className={cn(
-                  'flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-medium transition-all cursor-pointer',
+                  'px-5 py-3 rounded-2xl whitespace-nowrap font-semibold transition-all',
                   activeTab === tab.id
                     ? 'bg-orange-500 text-white'
-                    : 'text-gray-500 hover:bg-orange-50 hover:text-orange-500'
+                    : 'bg-gray-100 text-gray-500'
                 )}
               >
-                <span>{tab.emoji}</span>
-                <span>{tab.label}</span>
+                {tab.emoji} {tab.label}
               </button>
             ))}
           </div>
         </div>
       </div>
 
-      {/* Tab Content */}
-      <div className="max-w-4xl mx-auto px-4 py-6">
+      {/* CONTENT */}
+      <div className="max-w-5xl mx-auto p-4">
 
-        {/* Overview Tab */}
         {activeTab === 'overview' && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
 
-            {/* About Card */}
-            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
-              <h3 className="font-bold text-gray-800 mb-4 flex items-center gap-2">
-                <span>👤</span> About Me
-              </h3>
-              {editing ? (
-                <div className="space-y-3">
-                  <div>
-                    <label className="text-xs font-semibold text-gray-500 mb-1 block">Full Name</label>
-                    <input
-                      type="text"
-                      value={formData.name}
-                      onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
-                      className="w-full px-3 py-2 rounded-xl border-2 border-gray-200 text-sm focus:outline-none focus:border-orange-400 bg-gray-50 focus:bg-white transition-all"
-                    />
-                  </div>
-                  <div>
-                    <label className="text-xs font-semibold text-gray-500 mb-1 block">Bio</label>
-                    <textarea
-                      value={formData.bio}
-                      onChange={(e) => setFormData(prev => ({ ...prev, bio: e.target.value }))}
-                      rows={3}
-                      maxLength={200}
-                      placeholder="Tell us about yourself..."
-                      className="w-full px-3 py-2 rounded-xl border-2 border-gray-200 text-sm focus:outline-none focus:border-orange-400 bg-gray-50 focus:bg-white transition-all resize-none"
-                    />
-                  </div>
-                </div>
-              ) : (
-                <div className="space-y-3">
-                  <InfoRow emoji="📧" label="Email"  value={profileData.email} />
-                  <InfoRow emoji="📱" label="Phone"  value={profileData.phone || 'Not added'} />
-                  <InfoRow emoji="📝" label="Bio"    value={profileData.bio   || 'No bio added'} />
-                  <InfoRow emoji="📅" label="Joined" value={new Date(profileData.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })} />
-                </div>
-              )}
-            </div>
+            {/* ABOUT */}
+            <div className="bg-white rounded-3xl p-6 shadow-sm">
 
-            {/* Location Card */}
-            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
-              <h3 className="font-bold text-gray-800 mb-4 flex items-center gap-2">
-                <span>📍</span> Location
-              </h3>
-              {editing ? (
-                <div className="space-y-3">
-                  <div>
-                    <label className="text-xs font-semibold text-gray-500 mb-1 block">City</label>
-                    <input
-                      type="text"
-                      value={formData.location.city}
-                      onChange={(e) => setFormData(prev => ({
-                        ...prev,
-                        location: { ...prev.location, city: e.target.value }
-                      }))}
-                      placeholder="Your city"
-                      className="w-full px-3 py-2 rounded-xl border-2 border-gray-200 text-sm focus:outline-none focus:border-orange-400 bg-gray-50 focus:bg-white transition-all"
-                    />
-                  </div>
-                  <div>
-                    <label className="text-xs font-semibold text-gray-500 mb-1 block">State</label>
-                    <input
-                      type="text"
-                      value={formData.location.state}
-                      onChange={(e) => setFormData(prev => ({
-                        ...prev,
-                        location: { ...prev.location, state: e.target.value }
-                      }))}
-                      placeholder="Your state"
-                      className="w-full px-3 py-2 rounded-xl border-2 border-gray-200 text-sm focus:outline-none focus:border-orange-400 bg-gray-50 focus:bg-white transition-all"
-                    />
-                  </div>
-                  <div>
-                    <label className="text-xs font-semibold text-gray-500 mb-1 block">Phone</label>
-                    <input
-                      type="tel"
-                      value={formData.phone}
-                      onChange={(e) => setFormData(prev => ({ ...prev, phone: e.target.value }))}
-                      placeholder="+91 98765 43210"
-                      className="w-full px-3 py-2 rounded-xl border-2 border-gray-200 text-sm focus:outline-none focus:border-orange-400 bg-gray-50 focus:bg-white transition-all"
-                    />
-                  </div>
-                </div>
-              ) : (
-                <div className="space-y-3">
-                  <InfoRow emoji="🏙️" label="City"  value={profileData.location?.city  || 'Not added'} />
-                  <InfoRow emoji="🗺️" label="State" value={profileData.location?.state || 'Not added'} />
-                </div>
-              )}
-            </div>
+              <h2 className="text-xl font-bold mb-5">
+                👤 About Me
+              </h2>
 
-            {/* Activity Stats */}
-            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 md:col-span-2">
-              <h3 className="font-bold text-gray-800 mb-4 flex items-center gap-2">
-                <span>📊</span> My Activity
-              </h3>
-              <div className="grid grid-cols-3 gap-4">
-                {[
-                  { emoji: '🆘', label: 'Help Requests', count: profileData.stats?.totalRequests  || 0, color: 'bg-red-50    text-red-600',    href: '/my-requests'  },
-                  { emoji: '💰', label: 'Donations',     count: profileData.stats?.totalDonations || 0, color: 'bg-green-50  text-green-600',  href: '/my-donations' },
-                  { emoji: '📝', label: 'Posts',         count: profileData.stats?.totalPosts     || 0, color: 'bg-blue-50   text-blue-600',   href: '/dashboard'    },
-                ].map((stat) => (
-                  <Link
-                    key={stat.label}
-                    href={stat.href}
-                    className={cn('p-4 rounded-xl text-center hover:shadow-md transition-shadow cursor-pointer', stat.color)}
-                  >
-                    <p className="text-3xl mb-1">{stat.emoji}</p>
-                    <p className="text-2xl font-bold">{stat.count}</p>
-                    <p className="text-sm font-medium">{stat.label}</p>
-                  </Link>
-                ))}
+              <div className="space-y-4">
+
+                <InfoRow
+                  label="Email"
+                  value={profileData.email}
+                />
+
+                <InfoRow
+                  label="Phone"
+                  value={
+                    profileData.phone ||
+                    'Not Added'
+                  }
+                />
+
+                <InfoRow
+                  label="City"
+                  value={
+                    profileData.location?.city ||
+                    'Not Added'
+                  }
+                />
+
+                <InfoRow
+                  label="State"
+                  value={
+                    profileData.location?.state ||
+                    'Not Added'
+                  }
+                />
               </div>
             </div>
-          </div>
-        )}
 
-        {/* Requests Tab */}
-        {activeTab === 'requests' && (
-          <div className="text-center py-10">
-            <p className="text-gray-500 mb-4">View all your help requests</p>
-            <Link
-              href="/my-requests"
-              className="inline-block bg-orange-500 text-white px-6 py-3 rounded-xl font-semibold hover:bg-orange-600 transition-colors"
-            >
-              Go to My Requests →
-            </Link>
-          </div>
-        )}
+            {/* QUICK ACTIONS */}
+            <div className="bg-white rounded-3xl p-6 shadow-sm">
 
-        {/* Donations Tab */}
-        {activeTab === 'donations' && (
-          <div className="text-center py-10">
-            <div className="text-5xl mb-4">💰</div>
-            <p className="text-gray-500 mb-4">Donation history coming soon!</p>
-          </div>
-        )}
+              <h2 className="text-xl font-bold mb-5">
+                ⚡ Quick Actions
+              </h2>
 
-        {/* Settings Tab */}
-        {activeTab === 'settings' && (
-          <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
-            <h3 className="font-bold text-gray-800 mb-4">⚙️ Account Settings</h3>
-            <div className="space-y-3">
-              {[
-                { emoji: '🔔', label: 'Notifications',      desc: 'Manage notification preferences'  },
-                { emoji: '🔐', label: 'Change Password',     desc: 'Update your password'             },
-                { emoji: '🎭', label: 'Privacy Settings',    desc: 'Control who sees your profile'    },
-                { emoji: '🗑️', label: 'Delete Account',      desc: 'Permanently delete your account' },
-              ].map((setting) => (
-                <button
-                  key={setting.label}
-                  className="w-full flex items-center gap-4 p-4 rounded-xl hover:bg-gray-50 transition-colors cursor-pointer text-left border border-gray-100"
+              <div className="space-y-4">
+
+                <Link
+                  href="/my-requests"
+                  className="block bg-orange-50 p-5 rounded-2xl"
                 >
-                  <span className="text-2xl">{setting.emoji}</span>
-                  <div>
-                    <p className="font-semibold text-gray-800 text-sm">{setting.label}</p>
-                    <p className="text-xs text-gray-400">{setting.desc}</p>
-                  </div>
-                  <span className="ml-auto text-gray-400">→</span>
-                </button>
-              ))}
+                  🆘 My Requests
+                </Link>
+
+                <Link
+                  href="/dashboard"
+                  className="block bg-blue-50 p-5 rounded-2xl"
+                >
+                  📝 Dashboard
+                </Link>
+
+                <Link
+                  href="/help-requests"
+                  className="block bg-green-50 p-5 rounded-2xl"
+                >
+                  🤝 Help Community
+                </Link>
+              </div>
             </div>
           </div>
         )}
@@ -436,15 +480,43 @@ export default function ProfilePage() {
   );
 }
 
-// ── Helper Component ───────────────────────────
-function InfoRow({ emoji, label, value }) {
+// ─────────────────────────────────────────────
+// Components
+// ─────────────────────────────────────────────
+function InfoRow({ label, value }) {
   return (
-    <div className="flex items-start gap-3 py-2 border-b border-gray-50 last:border-0">
-      <span className="text-lg">{emoji}</span>
-      <div>
-        <p className="text-xs text-gray-400 font-medium">{label}</p>
-        <p className="text-sm text-gray-700 font-medium">{value}</p>
-      </div>
+    <div>
+      <p className="text-sm text-gray-400">
+        {label}
+      </p>
+
+      <p className="font-semibold text-gray-800">
+        {value}
+      </p>
+    </div>
+  );
+}
+
+function StatCard({ emoji, count, label }) {
+  return (
+    <div className="bg-white rounded-3xl p-6 shadow-sm text-center">
+      <div className="text-4xl mb-3">{emoji}</div>
+
+      <h3 className="text-3xl font-bold text-gray-800">
+        {count}
+      </h3>
+
+      <p className="text-gray-500 mt-1">
+        {label}
+      </p>
+    </div>
+  );
+}
+
+function ProfileSkeleton() {
+  return (
+    <div className="min-h-screen bg-gray-100 p-5">
+      <div className="animate-pulse bg-white rounded-3xl h-96" />
     </div>
   );
 }
