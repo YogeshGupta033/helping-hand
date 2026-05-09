@@ -7,9 +7,12 @@ export default function Home() {
 
         {/* Hero Section */}
         <div className="text-center mb-10">
-          <div className="inline-flex items-center justify-center w-24 h-24 bg-orange-500 rounded-3xl shadow-xl mb-6">
-            <span className="text-5xl">🤝</span>
-          </div>
+            <center>
+            <span className="text-5xl">
+              <img src="/logo/logo.png" alt="Helping Hand Logo" className='h-32' />
+
+            </span>
+            </center>
           <h1 className="text-4xl font-bold text-gray-800 mb-3">
             Helping Hand
           </h1>
@@ -20,36 +23,96 @@ export default function Home() {
           </p>
         </div>
 
+
         {/* Feature Pills */}
-        <div className="flex flex-wrap justify-center gap-2 mb-8">
-          {[
-            { emoji: '🆘', label: 'Request Help'   },
-            { emoji: '💰', label: 'Donate'         },
-            { emoji: '🧑‍🤝‍🧑', label: 'Volunteer'  },
-            { emoji: '🏢', label: 'NGO Network'    },
-            { emoji: '📦', label: 'Donate Items'   },
-            { emoji: '🎉', label: 'Events'         },
-          ].map((feature) => (
-            <span key={feature.label} className="flex items-center gap-1.5 px-3 py-1.5 bg-white rounded-full text-sm font-medium text-gray-600 shadow-sm border border-gray-100">
-              <span>{feature.emoji}</span>
-              <span>{feature.label}</span>
-            </span>
-          ))}
-        </div>
+
+
+  <div className="flex flex-wrap justify-center gap-2 px-4 py-4 mb-20 max-w-8xl mx-auto min-w-[160px]">
+  {[
+    { emoji: '🆘', label: 'Request Help' },
+    { emoji: '💰', label: 'Donate' },
+    { emoji: '🧑‍🤝‍🧑', label: 'Volunteer' },
+    { emoji: '🏢', label: 'NGO Network' },
+    { emoji: '📦', label: 'Donate Items' },
+    { emoji: '🎉', label: 'Events' },
+  ].map((feature) => (
+    <div
+      key={feature.label}
+      className="
+        flex items-center justify-center
+        gap-2
+        px-2 md:px-5
+        py-4
+        min-w-[160px]
+        bg-white
+        rounded-2xl
+        text-sm md:text-base
+        font-semibold
+        text-gray-700
+        shadow-md
+        border border-gray-100
+        transition-all duration-300
+        hover:bg-orange-500
+        hover:text-white
+        hover:shadow-2xl
+        hover:scale-105
+        cursor-pointer
+      "
+    >
+      <span className="text-xl flex-shrink-0">
+        {feature.emoji}
+      </span>
+
+      <span className="whitespace-nowrap">
+        {feature.label}
+      </span>
+    </div>
+  ))}
+</div>
+
 
         {/* Stats */}
-        <div className="grid grid-cols-3 gap-3 mb-8">
+        <div> 
+        <p>
+        &nbsp;
+        </p>
+        </div>
+
+        <div className="grid grid-cols-3 gap-3 mb-8 px-4 py-4 max-w-8xl mx-auto min-w-[160px]">
           {[
             { number: '10K+', label: 'People Helped', emoji: '🤝' },
             { number: '500+', label: 'NGOs',          emoji: '🏢' },
             { number: '2K+',  label: 'Volunteers',    emoji: '🧑‍🤝‍🧑' },
           ].map((stat) => (
-            <div key={stat.label} className="bg-white rounded-2xl p-3 text-center shadow-sm border border-gray-100">
-              <p className="text-2xl font-bold text-orange-500">{stat.number}</p>
+            <div
+      key={stat.label}
+      className="
+        group
+        bg-gradient-to-br from-white to-orange-50
+        rounded-3xl
+        px-6 py-7
+        text-center
+        shadow-md
+        border border-orange-100
+        transition-all duration-300
+        hover:shadow-2xl
+        hover:-translate-y-2
+        hover:scale-105
+        hover:bg-orange-500
+        cursor-pointer
+      "
+    >
+   <p className="text-2xl font-bold text-orange-500">{stat.number}</p>
               <p className="text-xs text-gray-400 mt-0.5">{stat.label}</p>
             </div>
           ))}
         </div>
+        <div> 
+        <p>
+        &nbsp;
+        </p>
+        </div>
+
 
         {/* CTA Buttons */}
         <div className="flex flex-col gap-3 mb-6">

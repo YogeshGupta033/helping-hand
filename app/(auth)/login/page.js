@@ -60,14 +60,18 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-orange-50 via-white to-orange-50 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-gradient-to-br from-orange-50 via-white to-orange-50 flex items-center justify-center p-4 ">
       <div className="w-full max-w-md">
         <div className="bg-white rounded-3xl shadow-xl p-8">
           {/* Header */}
-          <div className="text-center mb-8">
-            <div className="inline-flex items-center justify-center w-16 h-16 bg-orange-500 rounded-2xl shadow-md mb-4">
-              <span className="text-3xl">🤝</span>
-            </div>
+          <div className="text-center mb-8 pt-6">
+              <center>
+              <img
+                src="/logo/logo.png"
+                alt="Helping Hand Logo"
+                className="w-24  object-contain"
+              />
+              </center>
             <h1 className="text-2xl font-bold text-gray-800">Welcome Back!</h1>
             <p className="text-gray-500 mt-1 text-sm">
               Sign in to continue helping
@@ -82,21 +86,20 @@ export default function LoginPage() {
                 Email Address <span className="text-red-500">*</span>
               </label>
               <div className="relative">
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">
-                  📧
-                </span>
+                <center>
                 <input
                   type="email"
-                  placeholder="you@example.com"
+                  placeholder=" &nbsp; you@example.com"
                   value={formData.email}
                   onChange={(e) => handleChange("email", e.target.value)}
                   className={cn(
-                    "w-full pl-10 pr-4 py-3 rounded-xl border-2 text-gray-800 placeholder-gray-400 focus:outline-none transition-all duration-200 text-sm",
+                    "min-w-[90%] h-9 pl-10 pr-4 py-3 rounded-xl border-2 text-gray-800 placeholder-gray-400 focus:outline-none transition-all duration-200 text-sm",
                     errors.email
                       ? "border-red-400 bg-red-50 focus:border-red-500"
                       : "border-gray-200 bg-gray-50 focus:border-orange-400 focus:bg-white",
                   )}
                 />
+                </center>
               </div>
               {errors.email && (
                 <p className="mt-1 text-xs text-red-500">⚠️ {errors.email}</p>
@@ -109,21 +112,20 @@ export default function LoginPage() {
                 Password <span className="text-red-500">*</span>
               </label>
               <div className="relative">
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">
-                  🔒
-                </span>
+                <center>
                 <input
                   type={showPassword ? "text" : "password"}
-                  placeholder="Enter your password"
+                  placeholder=" &nbsp; Enter your password"
                   value={formData.password}
                   onChange={(e) => handleChange("password", e.target.value)}
                   className={cn(
-                    "w-full pl-10 pr-4 py-3 rounded-xl border-2 text-gray-800 placeholder-gray-400 focus:outline-none transition-all duration-200 text-sm",
+                    "min-w-[90%] h-9 pl-10 pr-4 py-3 rounded-xl border-2 text-gray-800 placeholder-gray-400 focus:outline-none transition-all duration-200 text-sm",
                     errors.password
                       ? "border-red-400 bg-red-50 focus:border-red-500"
                       : "border-gray-200 bg-gray-50 focus:border-orange-400 focus:bg-white",
                   )}
                 />
+                </center>
               </div>
               {errors.password && (
                 <p className="mt-1 text-xs text-red-500">
@@ -150,10 +152,11 @@ export default function LoginPage() {
             </div>
 
             {/* Submit Button */}
+            <center>  
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-orange-500 text-white py-3 rounded-xl font-bold text-base hover:bg-orange-600 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer shadow-md flex items-center justify-center gap-2"
+              className="min-w-[95%] h-9 bg-orange-500 text-white py-3 rounded-xl font-bold text-base hover:bg-orange-600 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer shadow-md flex items-center justify-center gap-2"
             >
               {loading ? (
                 <>
@@ -182,6 +185,7 @@ export default function LoginPage() {
                 <span>Sign In 🚀</span>
               )}
             </button>
+            </center>
           </form>
 
           {/* Divider */}

@@ -15,11 +15,11 @@ const roles = [
 
 export default function RegisterPage() {
   const router = useRouter();
-  const [step, setStep]               = useState(1);
+  const [step, setStep] = useState(1);
   const [selectedRole, setSelectedRole] = useState('');
-  const [loading, setLoading]         = useState(false);
+  const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [errors, setErrors]           = useState({});
+  const [errors, setErrors] = useState({});
 
   const [formData, setFormData] = useState({
     name: '', email: '', password: '', confirmPassword: '',
@@ -33,13 +33,14 @@ export default function RegisterPage() {
 
   const validateForm = () => {
     const newErrors = {};
-    if (!formData.name.trim())       newErrors.name     = 'Name is required';
-    if (!formData.email)             newErrors.email    = 'Email is required';
+    if (!formData.name.trim()) newErrors.name = 'Name is required';
+    if (!formData.email) newErrors.email = 'Email is required';
     else if (!/\S+@\S+\.\S+/.test(formData.email)) newErrors.email = 'Please enter valid email';
-    if (!formData.password)          newErrors.password = 'Password is required';
-    else if (formData.password.length < 6) newErrors.password = 'Password must be at least 6 characters';
+    if (!formData.password) newErrors.password = 'Password is required';
+    else if (formData.password.length < 6) newErrors.password = 'Min 6 characters';
     if (formData.password !== formData.confirmPassword) newErrors.confirmPassword = 'Passwords do not match';
     if (selectedRole === 'ngo' && !formData.ngoName.trim()) newErrors.ngoName = 'NGO name is required';
+    
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -50,13 +51,8 @@ export default function RegisterPage() {
     setLoading(true);
     try {
       const response = await axios.post('/api/auth/register', {
-        name: formData.name,
-        email: formData.email,
-        password: formData.password,
+        ...formData,
         role: selectedRole,
-        phone: formData.phone,
-        ngoName: formData.ngoName,
-        registrationNumber: formData.registrationNumber,
       });
       if (response.data.success) {
         toast.success('Account created! Please login 🎉');
@@ -69,186 +65,167 @@ export default function RegisterPage() {
     }
   };
 
-  // STEP 1: Role Selection
-  if (step === 1) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-orange-50 via-white to-orange-50 flex items-center justify-center p-4">
-        <div className="w-full max-w-lg">
-          <div className="bg-white rounded-3xl shadow-xl p-8">
-
-            <div className="text-center mb-8">
-              <div className="inline-flex items-center justify-center w-16 h-16 bg-orange-500 rounded-2xl shadow-md mb-4">
-                <span className="text-3xl">🤝</span>
-              </div>
-              <h1 className="text-2xl font-bold text-gray-800">Join Helping Hand</h1>
-              <p className="text-gray-500 mt-1">Who are you? Select your role</p>
-            </div>
-
-            <div className="space-y-3">
-              {roles.map((role) => (
-                <button
-                  key={role.id}
-                  onClick={() => setSelectedRole(role.id)}
-                  className={cn(
-                    'w-full p-4 rounded-2xl border-2 text-left transition-all duration-200 flex items-center gap-4 cursor-pointer',
-                    selectedRole === role.id
-                      ? 'border-orange-500 bg-orange-50 shadow-md'
-                      : 'border-gray-200 hover:border-orange-300 hover:bg-orange-50'
-                  )}
-                >
-                  <span className="text-4xl">{role.emoji}</span>
-                  <div className="flex-1">
-                    <h3 className="font-bold text-gray-800">{role.title}</h3>
-                    <p className="text-sm text-gray-500">{role.description}</p>
-                  </div>
-                  {selectedRole === role.id && <span className="text-orange-500 text-xl">✅</span>}
-                </button>
-              ))}
-            </div>
-
-            <button
-              onClick={() => {
-                if (!selectedRole) { toast.error('Please select your role!'); return; }
-                setStep(2);
-              }}
-              className="w-full mt-6 bg-orange-500 text-white py-3 rounded-xl font-bold hover:bg-orange-600 transition-colors cursor-pointer shadow-md"
-            >
-              Continue →
-            </button>
-
-            <p className="text-center text-gray-600 text-sm mt-4">
-              Already have an account?{' '}
-              <Link href="/login" className="text-orange-500 font-bold">Sign In</Link>
-            </p>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  // STEP 2: Registration Form
-  return (
+  // --- Common Layout Wrapper ---
+  const PageWrapper = ({ children }) => (
     <div className="min-h-screen bg-gradient-to-br from-orange-50 via-white to-orange-50 flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         <div className="bg-white rounded-3xl shadow-xl p-8">
-
-          {/* Header */}
-          <div className="flex items-center gap-3 mb-6">
-            <button onClick={() => setStep(1)} className="text-gray-400 hover:text-gray-600 cursor-pointer p-1">
-              ←
-            </button>
-            <div>
-              <h1 className="text-xl font-bold text-gray-800">Create Account</h1>
-              <p className="text-sm text-gray-500">
-                Joining as{' '}
-                <span className="text-orange-500 font-semibold">
-                  {roles.find(r => r.id === selectedRole)?.title}
-                </span>
-              </p>
-            </div>
-          </div>
-
-          <form onSubmit={handleSubmit} className="space-y-4">
-
-            {/* Name */}
-            <FormField label="Full Name" required error={errors.name}>
-              <FieldInput icon="👤" type="text" placeholder="Yogesh Kumar" value={formData.name} onChange={(v) => handleChange('name', v)} error={errors.name} />
-            </FormField>
-
-            {/* Email */}
-            <FormField label="Email Address" required error={errors.email}>
-              <FieldInput icon="📧" type="email" placeholder="you@example.com" value={formData.email} onChange={(v) => handleChange('email', v)} error={errors.email} />
-            </FormField>
-
-            {/* Phone */}
-            <FormField label="Phone Number">
-              <FieldInput icon="📱" type="tel" placeholder="+91 98765 43210" value={formData.phone} onChange={(v) => handleChange('phone', v)} />
-            </FormField>
-
-            {/* NGO Fields */}
-            {selectedRole === 'ngo' && (
-              <>
-                <FormField label="NGO Name" required error={errors.ngoName}>
-                  <FieldInput icon="🏢" type="text" placeholder="Your NGO Name" value={formData.ngoName} onChange={(v) => handleChange('ngoName', v)} error={errors.ngoName} />
-                </FormField>
-                <FormField label="Registration Number">
-                  <FieldInput icon="📄" type="text" placeholder="NGO Registration Number" value={formData.registrationNumber} onChange={(v) => handleChange('registrationNumber', v)} />
-                </FormField>
-              </>
-            )}
-
-            {/* Password */}
-            <FormField label="Password" required error={errors.password}>
-              <FieldInput icon="🔒" type={showPassword ? 'text' : 'password'} placeholder="Min 6 characters" value={formData.password} onChange={(v) => handleChange('password', v)} error={errors.password} />
-              <button type="button" onClick={() => setShowPassword(!showPassword)} className="mt-1 text-xs text-orange-500 cursor-pointer">
-                {showPassword ? '🙈 Hide' : '👁️ Show'} password
-              </button>
-            </FormField>
-
-            {/* Confirm Password */}
-            <FormField label="Confirm Password" required error={errors.confirmPassword}>
-              <FieldInput icon="🔐" type="password" placeholder="Repeat your password" value={formData.confirmPassword} onChange={(v) => handleChange('confirmPassword', v)} error={errors.confirmPassword} />
-            </FormField>
-
-            {/* Submit */}
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full bg-orange-500 text-white py-3 rounded-xl font-bold hover:bg-orange-600 transition-colors cursor-pointer shadow-md disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 mt-2"
-            >
-              {loading ? (
-                <>
-                  <svg className="animate-spin h-5 w-5" fill="none" viewBox="0 0 24 24">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-                  </svg>
-                  <span>Creating...</span>
-                </>
-              ) : (
-                'Create Account 🎉'
-              )}
-            </button>
-          </form>
-
-          <p className="text-center text-gray-600 text-sm mt-4">
-            Already have an account?{' '}
-            <Link href="/login" className="text-orange-500 font-bold">Sign In</Link>
-          </p>
+            <center className="mb-6 pt-2">
+                <img src="/logo/logo.png" alt="Logo" className="w-20 object-contain" />
+            </center>
+            {children}
         </div>
+        <p className="text-center text-gray-400 text-xs mt-4">🤝 Helping Hand • Connecting Hearts</p>
       </div>
     </div>
   );
+// STEP 1: Role Selection
+if (step === 1) {
+  return (
+    <PageWrapper>
+      <div className="text-center mb-8">
+        <h1 className="text-2xl font-bold text-gray-800">Join Us!</h1>
+        <p className="text-gray-500 mt-1 text-sm">Select your role to get started</p>
+      </div>
+
+      {/* Increased vertical spacing between cards from space-y-3 to space-y-4 */}
+    <center>
+      <div className="space-y-4 w-[95%] mx-auto ">
+        {roles.map((role) => (
+          <button
+            key={role.id}
+            onClick={() => setSelectedRole(role.id)}
+            className={cn(
+              'w-full p-4  rounded-2xl border-2 text-left transition-all duration-200 flex items-center gap-4 cursor-pointer',
+              selectedRole === role.id
+                ? 'border-orange-500 bg-orange-50 shadow-sm'
+                : 'border-gray-100 bg-gray-50 hover:border-orange-200'
+            )}
+          >
+            <span className="text-3xl">{role.emoji}</span>
+            <div className="flex-1">
+              <h3 className="font-bold text-gray-800 text-sm">{role.title}</h3>
+              <p className="text-[11px] text-gray-500 leading-tight">{role.description}</p>
+            </div>
+            {selectedRole === role.id && <span className="text-orange-500">✔</span>}
+          <div> 
+            <p>
+              &nbsp;
+            </p>
+          </div>
+          </button>
+          
+        ))}
+      </div>
+      </center>
+
+      {/* mt-10 provides a larger gap between the last role and the button */}
+     <div> 
+            <p>
+              &nbsp;
+            </p>
+          </div>
+      <center className="mt-10">
+          <button
+              onClick={() => selectedRole ? setStep(2) : toast.error('Select a role')}
+              className="min-w-[95%] h-12 bg-orange-500 text-white rounded-xl font-bold hover:bg-orange-600 transition-all shadow-md cursor-pointer active:scale-95"
+          >
+              Continue →
+          </button>
+      </center>
+
+      <p className="text-center text-gray-600 text-sm mt-8">
+        Already have an account? <Link href="/login" className="text-orange-500 font-bold hover:underline">Sign In</Link>
+      </p>
+    </PageWrapper>
+  );
+}
+  // STEP 2: Registration Form
+  return (
+    <PageWrapper>
+      <div className="flex items-center gap-3 mb-6">
+        <button onClick={() => setStep(1)} className="text-gray-400 hover:text-orange-500 cursor-pointer">
+          ← Back
+        </button>
+        <h1 className="text-xl font-bold text-gray-800">Create Account</h1>
+      </div>
+
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <FormField label="Full Name" required error={errors.name}>
+          <FieldInput type="text" placeholder=" &nbsp; Yogesh Kumar" value={formData.name} onChange={(v) => handleChange('name', v)} error={errors.name} />
+        </FormField>
+
+        <FormField label="Email Address" required error={errors.email}>
+          <FieldInput type="email" placeholder=" &nbsp; you@example.com" value={formData.email} onChange={(v) => handleChange('email', v)} error={errors.email} />
+        </FormField>
+
+        {selectedRole === 'ngo' && (
+          <>
+            <FormField label="NGO Name" required error={errors.ngoName}>
+              <FieldInput type="text" placeholder=" &nbsp; NGO Name" value={formData.ngoName} onChange={(v) => handleChange('ngoName', v)} error={errors.ngoName} />
+            </FormField>
+          </>
+        )}
+
+        <FormField label="Password" required error={errors.password}>
+          <div className="relative">
+            <FieldInput type={showPassword ? 'text' : 'password'} placeholder=" &nbsp; Min 6 characters" value={formData.password} onChange={(v) => handleChange('password', v)} error={errors.password} />
+            <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-6 top-2 text-[10px] text-orange-500 font-bold uppercase">
+               {showPassword ? 'Hide' : 'Show'}
+            </button>
+          </div>
+        </FormField>
+
+        <FormField label="Confirm Password" required error={errors.confirmPassword}>
+          <FieldInput type="password" placeholder=" &nbsp; Repeat password" value={formData.confirmPassword} onChange={(v) => handleChange('confirmPassword', v)} error={errors.confirmPassword} />
+        </FormField>
+
+        <center>
+          <button
+            type="submit"
+            disabled={loading}
+            className="min-w-[95%] h-10 bg-orange-500 text-white rounded-xl font-bold hover:bg-orange-600 transition-all disabled:opacity-50 shadow-md flex items-center justify-center gap-2 mt-4 cursor-pointer"
+          >
+            {loading ? 'Creating...' : 'Create Account 🚀'}
+          </button>
+        </center>
+      </form>
+
+      <p className="text-center text-gray-600 text-sm mt-6">
+        Already have an account? <Link href="/login" className="text-orange-500 font-bold">Sign In</Link>
+      </p>
+    </PageWrapper>
+  );
 }
 
-// ── Helper Components ──────────────────────────
+// ── Shared Sub-Components ──────────────────────────
 function FormField({ label, required, error, children }) {
   return (
-    <div>
-      <label className="block text-sm font-semibold text-gray-700 mb-1.5">
+    <div className="w-full">
+      <label className="block text-sm font-semibold text-gray-700 mb-1 ml-4">
         {label} {required && <span className="text-red-500">*</span>}
       </label>
       {children}
-      {error && <p className="mt-1 text-xs text-red-500">⚠️ {error}</p>}
+      {error && <p className="mt-1 ml-5 text-[10px] text-red-500">⚠️ {error}</p>}
     </div>
   );
 }
 
-function FieldInput({ icon, type, placeholder, value, onChange, error }) {
+function FieldInput({ type, placeholder, value, onChange, error }) {
   return (
-    <div className="relative">
-      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">{icon}</span>
+    <center>
       <input
         type={type}
         placeholder={placeholder}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         className={cn(
-          'w-full pl-10 pr-4 py-3 rounded-xl border-2 text-gray-800 placeholder-gray-400 focus:outline-none transition-all duration-200 text-sm',
+          "min-w-[90%] h-9 px-4 py-3 rounded-xl border-2 text-gray-800 placeholder-gray-400 focus:outline-none transition-all duration-200 text-sm",
           error
-            ? 'border-red-400 bg-red-50 focus:border-red-500'
-            : 'border-gray-200 bg-gray-50 focus:border-orange-400 focus:bg-white'
+            ? "border-red-400 bg-red-50 focus:border-red-500"
+            : "border-gray-200 bg-gray-50 focus:border-orange-400 focus:bg-white",
         )}
       />
-    </div>
+    </center>
   );
 }
